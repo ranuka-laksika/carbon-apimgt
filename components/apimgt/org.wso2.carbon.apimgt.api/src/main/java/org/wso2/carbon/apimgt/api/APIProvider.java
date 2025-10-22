@@ -2426,4 +2426,18 @@ public interface APIProvider extends APIManager {
      * @throws APIManagementException if an error occurs while checking the API initiation
      */
     boolean isAPIInitiatedFromGateway(String apiUUID) throws APIManagementException;
+
+    /**
+     * Refetch MCP server definition to update tool/operation list.
+     *
+     * @param mcpServerId    UUID of the MCP server
+     * @param refetchRequest Request containing refetch options
+     * @param organization   Organization identifier
+     * @return MCPServerRefetchResponseDTO containing refetch results
+     * @throws APIManagementException if an error occurs during the refetch operation
+     */
+    Object refetchMCPServerDefinition(
+            String mcpServerId,
+            Object refetchRequest,
+            String organization) throws APIManagementException;
 }

@@ -1012,6 +1012,26 @@ McpServersApiService delegate = new McpServersApiServiceImpl();
     }
 
     @POST
+    @Path("/{mcpServerId}/refetch-definition")
+    @Consumes({ "application/json" })
+    @Produces({ "application/json" })
+    @ApiOperation(value = "Refetch MCP Server Definition", notes = "This operation can be used to refetch the tool list for external MCP servers or refetch the operation list for MCP servers created from OpenAPI definitions. This allows updating the available tools/operations based on the latest definition without recreating the MCP server.", response = MCPServerRefetchResponseDTO.class, authorizations = {
+        @Authorization(value = "OAuth2Security", scopes = {
+            @AuthorizationScope(scope = "apim:mcp_server_manage", description = "Manage all MCP Server related operations")
+        })
+    }, tags={ "MCP Servers" })
+    @ApiResponses(value = {
+        @ApiResponse(code = 200, message = "OK. Definition refetched successfully.", response = MCPServerRefetchResponseDTO.class),
+        @ApiResponse(code = 400, message = "Bad Request. Invalid request or validation error.", response = ErrorDTO.class),
+        @ApiResponse(code = 401, message = "Unauthorized. The user is not authorized.", response = ErrorDTO.class),
+        @ApiResponse(code = 403, message = "Forbidden. The request must be conditional but no condition has been specified.", response = ErrorDTO.class),
+        @ApiResponse(code = 404, message = "Not Found. The specified resource does not exist.", response = ErrorDTO.class),
+        @ApiResponse(code = 409, message = "Conflict. Cannot refetch definition due to MCP server state or validation errors.", response = ErrorDTO.class),
+        @ApiResponse(code = 500, message = "Internal Server Error.", response = ErrorDTO.class) })
+    public Response refetchMCPServerDefinition(@ApiParam(value = "**MCP Server ID** consisting of the **UUID** of the MCP Server. ",required=true) @PathParam("mcpServerId") String mcpServerId, @ApiParam(value = "Refetch options specifying what to update and how to handle existing definitions" ,required=true) MCPServerRefetchRequestDTO mcPServerRefetchRequestDTO) throws APIManagementException{
+        return delegate.refetchMCPServerDefinition(mcpServerId, mcPServerRefetchRequestDTO, securityContext);
+    }
+    @POST
     @Path("/validate-mcp-server")
     @Consumes({ "application/json" })
     @Produces({ "application/json" })
@@ -1021,7 +1041,7 @@ McpServersApiService delegate = new McpServersApiServiceImpl();
             @AuthorizationScope(scope = "apim:mcp_server_manage", description = "Manage all MCP Server related operations")
         })
     }, tags={ "Validation" })
-    @ApiResponses(value = { 
+    @ApiResponses(value = {
         @ApiResponse(code = 200, message = "OK. MCP Server validation result is returned. ", response = MCPServerValidationResponseDTO.class),
         @ApiResponse(code = 400, message = "Bad Request. Invalid request or validation error.", response = ErrorDTO.class),
         @ApiResponse(code = 404, message = "Not Found. The specified resource does not exist.", response = ErrorDTO.class) })

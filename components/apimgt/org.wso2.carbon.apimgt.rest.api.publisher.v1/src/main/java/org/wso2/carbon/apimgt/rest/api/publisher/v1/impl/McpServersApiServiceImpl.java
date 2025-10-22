@@ -2513,6 +2513,65 @@ public class McpServersApiServiceImpl implements McpServersApiService {
     }
 
     /**
+     * Refetch MCP Server definition to update tool/operation list.
+     *
+     * @param mcpServerId     UUID of the MCP server
+     * @param refetchRequest  Request containing refetch options
+     * @param messageContext  Request context
+     * @return 200 OK with refetch result DTO
+     * @throws APIManagementException On unexpected internal errors
+     */
+    @Override
+    public Response refetchMCPServerDefinition(String mcpServerId, MCPServerRefetchRequestDTO refetchRequest,
+                                               MessageContext messageContext) throws APIManagementException {
+
+        if (StringUtils.isBlank(mcpServerId)) {
+            RestApiUtil.handleBadRequest("MCP Server ID cannot be empty.", log);
+        }
+
+        if (refetchRequest == null) {
+            RestApiUtil.handleBadRequest("Request body cannot be empty.", log);
+        }
+
+        if (refetchRequest.getRefetchType() == null) {
+            RestApiUtil.handleBadRequest("Refetch type cannot be null.", log);
+        }
+
+        if (refetchRequest.getUpdateMode() == null) {
+            RestApiUtil.handleBadRequest("Update mode cannot be null.", log);
+        }
+
+        String organization = RestApiUtil.getValidatedOrganization(messageContext);
+        String username = RestApiCommonUtil.getLoggedInUsername();
+
+        try {
+            APIProvider apiProvider = RestApiCommonUtil.getProvider(username);
+
+            // Get the MCP server details first
+            API mcpServerAPI = apiProvider.getAPIbyUUID(mcpServerId, organization);
+            if (mcpServerAPI == null) {
+                RestApiUtil.handleResourceNotFoundError("MCP Server with ID: " + mcpServerId +
+                        " not found", log);
+            }
+
+            // Perform the refetch operation
+            Object responseObj = apiProvider.refetchMCPServerDefinition(
+                    mcpServerId, refetchRequest, organization);
+
+            // Cast back to the specific DTO type
+            MCPServerRefetchResponseDTO responseDTO = (MCPServerRefetchResponseDTO) responseObj;
+
+            return Response.ok().entity(responseDTO).build();
+
+        } catch (APIManagementException e) {
+            String errorMessage = "Error while refetching MCP server definition for: " + mcpServerId;
+            RestApiUtil.handleInternalServerError(errorMessage, e, log);
+        }
+
+        return null; // Should not reach here
+    }
+
+    /**
      * Validate a third-party MCP server and return the DTO result.
      *
      * @param dto            Request payload with URL and optional security info

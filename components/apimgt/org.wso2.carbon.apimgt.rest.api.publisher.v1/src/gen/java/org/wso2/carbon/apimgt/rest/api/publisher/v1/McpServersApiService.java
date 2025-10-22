@@ -94,5 +94,6 @@ public interface McpServersApiService {
       public Response validateMCPServerDocument(String mcpServerId, String name, String ifMatch, MessageContext messageContext) throws APIManagementException;
       public Response validateMCPServerEndpoint(String endpointUrl, String apiId, MessageContext messageContext) throws APIManagementException;
       public Response validateOpenAPIDefinitionOfMCPServer(Boolean returnContent, String url, InputStream fileInputStream, Attachment fileDetail, String inlineAPIDefinition, MessageContext messageContext) throws APIManagementException;
+      public Response refetchMCPServerDefinition(String mcpServerId, MCPServerRefetchRequestDTO mcPServerRefetchRequestDTO, MessageContext messageContext) throws APIManagementException;
       public Response validateThirdPartyMCPServer(MCPServerValidationRequestDTO mcPServerValidationRequestDTO, MessageContext messageContext) throws APIManagementException;
 }

@@ -3820,6 +3820,61 @@ paths:
           "https://127.0.0.1:9443/api/am/publisher/v4/mcp-servers/890a4f4d-09eb-4877-a323-57f6ce2ed79b/lifecycle-state/pending-tasks"'
       operationId: deleteMCPServerLifecycleStatePendingTasks
 
+  /mcp-servers/{mcpServerId}/refetch-definition:
+    post:
+      tags:
+        - MCP Servers
+      summary: Refetch MCP Server Definition
+      description: |
+        This operation can be used to refetch the tool list for external MCP servers or refetch the operation list
+        for MCP servers created from OpenAPI definitions. This allows updating the available tools/operations
+        based on the latest definition without recreating the MCP server.
+      parameters:
+        - $ref: '#/components/parameters/mcpServerId'
+      requestBody:
+        description: Refetch options specifying what to update and how to handle existing definitions
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/MCPServerRefetchRequest'
+        required: true
+      responses:
+        200:
+          description: |
+            OK.
+            Definition refetched successfully.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MCPServerRefetchResponse'
+        400:
+          $ref: '#/components/responses/BadRequest'
+        401:
+          $ref: '#/components/responses/Unauthorized'
+        403:
+          $ref: '#/components/responses/Forbidden'
+        404:
+          $ref: '#/components/responses/NotFound'
+        409:
+          description: |
+            Conflict.
+            Cannot refetch definition due to MCP server state or validation errors.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        500:
+          $ref: '#/components/responses/InternalServerError'
+      security:
+        - OAuth2Security:
+            - apim:mcp_server_manage
+      x-code-samples:
+        - lang: Curl
+          source: 'curl -k -X POST -H "Authorization: Bearer ae4eae22-3f65-387b-a171-d37eaa366fa8"
+          -H "Content-Type: application/json" -d @refetch-options.json
+          "https://127.0.0.1:9443/api/am/publisher/v4/mcp-servers/890a4f4d-09eb-4877-a323-57f6ce2ed79b/refetch-definition"'
+      operationId: refetchMCPServerDefinition
+
   /mcp-servers/{mcpServerId}/documents:
     get:
       tags:
@@ -18493,6 +18548,144 @@ components:
           type: array
           items:
             $ref: '#/components/schemas/OperationPolicy'
+    MCPServerRefetchRequest:
+      title: MCP Server Definition Refetch Request
+      type: object
+      required:
+        - refetchType
+        - updateMode
+      properties:
+        refetchType:
+          type: string
+          enum:
+            - TOOLS
+            - OPERATIONS
+            - ALL
+          description: |
+            Specifies what to refetch from the definition:
+            - TOOLS: Refetch tool list for external MCP servers
+            - OPERATIONS: Refetch operation list for OpenAPI-based MCP servers
+            - ALL: Refetch both tools and operations (applicable for both types)
+          example: TOOLS
+        updateMode:
+          type: string
+          enum:
+            - REPLACE
+            - MERGE
+          description: |
+            Specifies how to handle existing definitions:
+            - REPLACE: Replace existing tools/operations with newly fetched ones
+            - MERGE: Add new tools/operations while keeping existing ones (duplicates handled by name/id)
+          example: MERGE
+        forceRefetch:
+          type: boolean
+          description: Force refetch even if the definition hasn't changed
+          default: false
+        validationOptions:
+          type: object
+          properties:
+            validateSecurity:
+              type: boolean
+              description: Validate security configurations during refetch
+              default: true
+            validateTools:
+              type: boolean
+              description: Validate tool definitions during refetch
+              default: true
+            skipInvalidTools:
+              type: boolean
+              description: Skip invalid tools instead of failing the entire refetch
+              default: false
+    MCPServerRefetchResponse:
+      title: MCP Server Definition Refetch Response
+      type: object
+      properties:
+        success:
+          type: boolean
+          description: Whether the refetch operation was successful
+        message:
+          type: string
+          description: Human-readable message about the refetch operation
+        refetchType:
+          type: string
+          enum:
+            - TOOLS
+            - OPERATIONS
+            - ALL
+          description: The type of refetch that was performed
+        updateMode:
+          type: string
+          enum:
+            - REPLACE
+            - MERGE
+          description: The update mode that was used
+        summary:
+          type: object
+          properties:
+            totalFetched:
+              type: integer
+              description: Total number of tools/operations fetched from definition
+            newlyAdded:
+              type: integer
+              description: Number of new tools/operations added
+            existing:
+              type: integer
+              description: Number of existing tools/operations (for MERGE mode)
+            replaced:
+              type: integer
+              description: Number of tools/operations replaced (for REPLACE mode)
+            invalid:
+              type: integer
+              description: Number of invalid tools/operations skipped
+        details:
+          type: object
+          properties:
+            tools:
+              type: object
+              properties:
+                added:
+                  type: array
+                  items:
+                    type: string
+                  description: Names of newly added tools
+                replaced:
+                  type: array
+                  items:
+                    type: string
+                  description: Names of replaced tools
+                invalid:
+                  type: array
+                  items:
+                    type: string
+                  description: Names of invalid tools that were skipped
+            operations:
+              type: object
+              properties:
+                added:
+                  type: array
+                  items:
+                    type: string
+                  description: Names of newly added operations
+                replaced:
+                  type: array
+                  items:
+                    type: string
+                  description: Names of replaced operations
+                invalid:
+                  type: array
+                  items:
+                    type: string
+                  description: Names of invalid operations that were skipped
+        warnings:
+          type: array
+          items:
+            type: string
+          description: List of warning messages from the refetch operation
+        errors:
+          type: array
+          items:
+            type: string
+          description: List of error messages (if any) from the refetch operation
     OrganizationInfo:
       title: Organization Info
       type: object
