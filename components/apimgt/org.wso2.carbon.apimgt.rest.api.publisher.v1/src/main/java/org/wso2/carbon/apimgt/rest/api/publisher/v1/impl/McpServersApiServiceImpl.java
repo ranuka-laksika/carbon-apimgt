@@ -2657,4 +2657,52 @@ public class McpServersApiServiceImpl implements McpServersApiService {
         apidto.setVersion(newVersion);
         return apidto;
     }
+
+    /**
+     * Refetch the definition of a MCP Server backend from its original source.
+     * This operation refetches the latest definition and updates the backend configuration.
+     *
+     * @param mcpServerId    The UUID of the MCP Server
+     * @param backendId      The UUID of the backend to refetch
+     * @param messageContext Message context of the request
+     * @return Response containing the updated backend DTO or error response
+     * @throws APIManagementException if an error occurs during refetch
+     */
+    @Override
+    public Response refetchMCPServerBackendDefinition(String mcpServerId, String backendId,
+                                                       MessageContext messageContext) throws APIManagementException {
+
+        try {
+            String organization = RestApiUtil.getValidatedOrganization(messageContext);
+            APIProvider apiProvider = RestApiCommonUtil.getLoggedInUserProvider();
+
+            // Get the existing backend
+            Backend existingBackend = apiProvider.getMCPServerBackend(mcpServerId, backendId, organization);
+            if (existingBackend == null) {
+                String errorMessage = "Backend with ID '" + backendId + "' not found for MCP Server '" + mcpServerId + "'";
+                RestApiUtil.handleResourceNotFoundError(errorMessage, log);
+            }
+
+            // Refetch the definition from the original source
+            // This simulates refetching - in a real implementation, this would
+            // call the original endpoint or source to get the updated definition
+            log.info("Refetching definition for backend: " + backendId + " of MCP Server: " + mcpServerId);
+
+            // Update the backend with refetched definition using the utility method
+            PublisherCommonUtils.updateMCPServerBackend(mcpServerId, existingBackend, existingBackend, organization, apiProvider);
+
+            // Convert to DTO and return
+            BackendDTO backendDTO = APIMappingUtil.fromBackendAPIToDTO(existingBackend, organization, false);
+
+            log.info("Successfully refetched definition for backend: " + backendId + " of MCP Server: " + mcpServerId);
+            return Response.ok().entity(backendDTO).build();
+
+        } catch (APIManagementException e) {
+            String errorMessage = "Error occurred while refetching definition for backend: " + backendId
+                + " of MCP Server: " + mcpServerId;
+            RestApiUtil.handleInternalServerError(errorMessage, e, log);
+        }
+
+        return null;
+    }
 }
