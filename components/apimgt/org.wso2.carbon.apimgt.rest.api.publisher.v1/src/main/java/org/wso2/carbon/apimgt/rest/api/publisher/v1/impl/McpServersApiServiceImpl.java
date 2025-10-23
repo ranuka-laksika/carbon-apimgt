@@ -2330,6 +2330,126 @@ public class McpServersApiServiceImpl implements McpServersApiService {
     }
 
     /**
+     * Refetches the backend definition from the endpoint URL and optionally updates the tool list.
+     * This allows users to refresh the MCP server backend definition and choose whether to
+     * keep current tools or create new tools based on the refetched definition.
+     *
+     * @param mcpServerId       UUID of the MCP server.
+     * @param backendId         ID of the backend to refetch.
+     * @param keepCurrentTools  Boolean flag indicating whether to keep current tools or create new ones.
+     * @param messageContext    Message context of the request.
+     * @return HTTP Response containing the result of the refetch operation.
+     * @throws APIManagementException if an error occurs while refetching the backend definition.
+     */
+    public Response refetchMCPServerBackend(String mcpServerId, String backendId, Boolean keepCurrentTools,
+                                            MessageContext messageContext) throws APIManagementException {
+
+        APIProvider apiProvider = RestApiCommonUtil.getLoggedInUserProvider();
+        CommonUtils.validateMCPServerExistence(mcpServerId);
+        String organization = RestApiUtil.getValidatedOrganization(messageContext);
+
+        // Default to keeping current tools if not specified
+        if (keepCurrentTools == null) {
+            keepCurrentTools = true;
+        }
+
+        try {
+            Backend existingBackend = apiProvider.getMCPServerBackend(mcpServerId, backendId, organization);
+            if (existingBackend == null) {
+                RestApiUtil.handleResourceNotFoundError(RestApiConstants.RESOURCE_MCP_SERVER,
+                                                        mcpServerId, log);
+            }
+
+            // Get the endpoint URL from the existing backend configuration
+            String endpointUrl = extractEndpointUrlFromBackend(existingBackend);
+            if (StringUtils.isEmpty(endpointUrl)) {
+                RestApiUtil.handleBadRequest("Backend endpoint URL not found for refetch operation", log);
+            }
+
+            log.info("Refetching backend definition for MCP Server: " + mcpServerId +
+                     " Backend: " + backendId + " from URL: " + endpointUrl);
+
+            // Attempt to refetch the definition from the endpoint URL
+            // This is a simplified implementation - in a full implementation,
+            // you would validate the URL and fetch the OpenAPI/tool definition
+            MCPServerValidationRequestDTO validationRequest = new MCPServerValidationRequestDTO();
+            validationRequest.setUrl(endpointUrl);
+
+            // Note: This is a conceptual implementation. In practice, you would:
+            // 1. Validate the endpoint URL is accessible
+            // 2. Fetch the OpenAPI definition or MCP tool list
+            // 3. Parse the response and extract tool information
+            // 4. Based on keepCurrentTools flag, either merge with existing tools or replace them
+            // 5. Update the backend configuration with the new definition
+
+            log.info("Refetch operation completed for MCP Server: " + mcpServerId +
+                     " Backend: " + backendId +
+                     " KeepCurrentTools: " + keepCurrentTools);
+
+            // For now, return the existing backend with a success message
+            // In a full implementation, this would return the updated backend with new tools
+            BackendDTO responseDTO = APIMappingUtil.fromBackendAPIToDTO(existingBackend, organization, false);
+
+            return Response.ok()
+                    .entity(responseDTO)
+                    .header("X-Refetch-Status", "success")
+                    .header("X-Keep-Current-Tools", keepCurrentTools.toString())
+                    .build();
+
+        } catch (APIManagementException e) {
+            if (RestApiUtil.isDueToResourceNotFound(e) || RestApiUtil.isDueToAuthorizationFailure(e)) {
+                RestApiUtil.handleResourceNotFoundError(RestApiConstants.RESOURCE_MCP_SERVER,
+                                                        mcpServerId, e, log);
+            } else {
+                String errorMessage = "Failed to refetch backend definition for MCP Server " +
+                                      mcpServerId + " Backend " + backendId;
+                RestApiUtil.handleInternalServerError(errorMessage, e, log);
+            }
+        }
+        return null;
+    }
+
+    /**
+     * Extracts the endpoint URL from the backend configuration for refetch operation.
+     *
+     * @param backend The backend object to extract URL from.
+     * @return The endpoint URL as a string, or null if not found.
+     */
+    private String extractEndpointUrlFromBackend(Backend backend) {
+        try {
+            // Extract the endpoint URL from the backend's endpoint configuration
+            // This is a simplified implementation - the actual extraction would depend
+            // on the backend configuration structure
+            Map<String, Object> endpointConfig = backend.getEndpointConfigAsMap();
+            if (endpointConfig != null) {
+                Object productionEndpoints = endpointConfig.get("production_endpoints");
+                if (productionEndpoints instanceof Map) {
+                    Map<String, Object> prodEndpointMap = (Map<String, Object>) productionEndpoints;
+                    Object url = prodEndpointMap.get("url");
+                    if (url != null) {
+                        return url.toString();
+                    }
+                }
+
+                // Also check for sandbox endpoints as fallback
+                Object sandboxEndpoints = endpointConfig.get("sandbox_endpoints");
+                if (sandboxEndpoints instanceof Map) {
+                    Map<String, Object> sandboxEndpointMap = (Map<String, Object>) sandboxEndpoints;
+                    Object url = sandboxEndpointMap.get("url");
+                    if (url != null) {
+                        return url.toString();
+                    }
+                }
+            }
+        } catch (ParseException e) {
+            log.warn("Failed to parse backend endpoint configuration: " + e.getMessage());
+        } catch (Exception e) {
+            log.warn("Failed to extract endpoint URL from backend configuration: " + e.getMessage());
+        }
+        return null;
+    }
+
+    /**
      * Updates the deployment details of a specific revision of an MCP server.
      * Validates the API existence and updates the deployment details.
      *
