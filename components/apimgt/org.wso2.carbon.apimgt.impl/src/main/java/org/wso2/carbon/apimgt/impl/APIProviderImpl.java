@@ -2546,6 +2546,13 @@ class APIProviderImpl extends AbstractAPIManager implements APIProvider {
         } catch (APIPersistenceException e) {
             throw new APIManagementException("Error while updating API details", e);
         }
+        // Copy labels
+        List<Label> labels = getAllLabelsOfApi(existingApiId);
+        if (labels != null && !labels.isEmpty()) {
+            List<String> labelIds = labels.stream().map(Label::getLabelId)
+                .collect(Collectors.toList());
+            attachApiLabels(newAPIId, labelIds, organization);
+        }
         return getAPIbyUUID(newAPIId, organization);
     }
 
