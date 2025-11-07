@@ -2612,6 +2612,20 @@ class APIProviderImpl extends AbstractAPIManager implements APIProvider {
             saveGraphqlSchemaDefinition(newAPIId, graphQLSchema, organization);
         }
 
+        // copy labels
+        try {
+            List<Label> existingLabels = getAllLabelsOfApi(existingApiId);
+            if (existingLabels != null && !existingLabels.isEmpty()) {
+                List<String> labelIds = new ArrayList<>();
+                for (Label label : existingLabels) {
+                    labelIds.add(label.getLabelId());
+                }
+                attachApiLabels(newAPIId, labelIds, organization);
+            }
+        } catch (APIManagementException e) {
+            log.error("Error while copying labels to new API version", e);
+        }
+
         // update old api
         // revert back to old values before update.
         existingAPI.setUuid(existingApiId);
