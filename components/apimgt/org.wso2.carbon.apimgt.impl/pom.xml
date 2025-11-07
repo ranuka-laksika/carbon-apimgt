@@ -16,6 +16,8 @@
         <relativePath>../pom.xml</relativePath>
     </parent>
 
+    <version>9.32.147</version>
+
     <modelVersion>4.0.0</modelVersion>
     <artifactId>org.wso2.carbon.apimgt.impl</artifactId>
     <packaging>bundle</packaging>
