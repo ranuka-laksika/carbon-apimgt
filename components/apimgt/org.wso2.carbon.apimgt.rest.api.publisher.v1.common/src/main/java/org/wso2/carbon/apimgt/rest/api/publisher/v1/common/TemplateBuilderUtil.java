@@ -590,7 +590,7 @@ public class TemplateBuilderUtil {
             try {
                 // Avoid number format issues in Endpoint Configuration
                 JsonObject endpointConf = JsonParser.parseString(api.getEndpointConfig()).getAsJsonObject();
-                if (endpointConf != null && APIConstants.ENDPOINT_TYPE_SEQUENCE.equals(
+                if (endpointConf != null && APIConstants.ENDPOINT_TYPE_SEQUENCE.equalsIgnoreCase(
                         endpointConf.get(API_ENDPOINT_CONFIG_PROTOCOL_TYPE).getAsString()) && StringUtils.equals(
                         api.getType().toLowerCase(), APIConstants.API_TYPE_HTTP.toLowerCase())) {
                     ApiMgtDAO apiMgtDAO = ApiMgtDAO.getInstance();
@@ -598,8 +598,8 @@ public class TemplateBuilderUtil {
                     JSONParser parser = new JSONParser();
                     ObjectMapper objectMapper = new ObjectMapper();
                     JSONObject endpointConfig = (JSONObject) parser.parse(endpointConfigString);
-                    if (APIConstants.ENDPOINT_TYPE_SEQUENCE.equals(
-                            endpointConfig.get(API_ENDPOINT_CONFIG_PROTOCOL_TYPE))) {
+                    if (APIConstants.ENDPOINT_TYPE_SEQUENCE.equalsIgnoreCase(
+                            String.valueOf(endpointConfig.get(API_ENDPOINT_CONFIG_PROTOCOL_TYPE)))) {
                         String policyDirectory =
                                 extractedFolderPath + File.separator + ImportExportConstants.CUSTOM_BACKEND_DIRECTORY;
                         String seqName = APIUtil.getCustomBackendName(api.getUuid(), APIConstants.API_KEY_TYPE_SANDBOX);
