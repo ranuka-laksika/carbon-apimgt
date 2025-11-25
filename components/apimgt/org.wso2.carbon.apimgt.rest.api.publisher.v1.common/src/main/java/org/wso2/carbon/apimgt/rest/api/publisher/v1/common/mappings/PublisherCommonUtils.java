@@ -2069,12 +2069,6 @@ public class PublisherCommonUtils {
         boolean isMatched = false;
         String[] userRoleList = APIUtil.getListOfRoles(userName);
 
-        if (APIUtil.hasPermission(userName, APIConstants.Permissions.APIM_ADMIN)) {
-            if (log.isDebugEnabled()) {
-                log.debug("User role has admin level permissions, therefore skipping role validation.");
-            }
-            return "";
-        }
         if (inputRoles != null && !inputRoles.isEmpty()) {
             if (Boolean.parseBoolean(System.getProperty(APIConstants.CASE_SENSITIVE_CHECK_PATH))) {
                 String status = "";
