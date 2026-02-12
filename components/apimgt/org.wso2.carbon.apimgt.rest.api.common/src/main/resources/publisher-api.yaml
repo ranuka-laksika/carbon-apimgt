@@ -3361,6 +3361,49 @@ paths:
           "https://127.0.0.1:9443/api/am/publisher/v4/mcp-servers/96077508-fd01-4fae-bc64-5de0e2baf43c/backends/13092607-ed01-4fa1-bc64-5da0e2abe92c"'
       operationId: updateMCPServerBackend
 
+  /mcp-servers/{mcpServerId}/backends/{backendId}/refetch:
+    post:
+      tags:
+        - MCP Server Backends
+      summary: Refetch the definition of a MCP Server backend
+      description: |
+        This operation can be used to refetch the definition of a MCP Server backend from its original source.
+        The refetched definition will update the backend configuration, and tools can optionally be updated based on the new definition.
+      parameters:
+        - $ref: '#/components/parameters/mcpServerId'
+        - $ref: '#/components/parameters/backendId'
+      responses:
+        200:
+          description: |
+            OK.
+            Definition refetched successfully.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BackendDTO'
+        400:
+          $ref: '#/components/responses/BadRequest'
+        401:
+          $ref: '#/components/responses/Unauthorized'
+        403:
+          $ref: '#/components/responses/Forbidden'
+        404:
+          $ref: '#/components/responses/NotFound'
+        500:
+          $ref: '#/components/responses/InternalServerError'
+      security:
+        - OAuth2Security:
+            - apim:mcp_server_view
+            - apim:mcp_server_create
+            - apim:mcp_server_manage
+            - apim:mcp_server_publish
+            - apim:mcp_server_import_export
+      x-code-samples:
+        - lang: Curl
+          source: 'curl -k -X POST -H "Authorization: Bearer ae4eae22-3f65-387b-a171-d37eaa366fa8"
+          "https://127.0.0.1:9443/api/am/publisher/v4/mcp-servers/96077508-fd01-4fae-bc64-5de0e2baf43c/backends/13092607-ed01-4fa1-bc64-5da0e2abe92c/refetch"'
+      operationId: refetchMCPServerBackendDefinition
+
   /mcp-servers/{mcpServerId}/deploy-revision:
     post:
       tags:

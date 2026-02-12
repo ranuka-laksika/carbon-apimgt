@@ -797,6 +797,30 @@ McpServersApiService delegate = new McpServersApiServiceImpl();
     }
 
     @POST
+    @Path("/{mcpServerId}/backends/{backendId}/refetch")
+    
+    @Produces({ "application/json" })
+    @ApiOperation(value = "Refetch the definition of a MCP Server backend", notes = "This operation can be used to refetch the definition of a MCP Server backend from its original source. The refetched definition will update the backend configuration, and tools can optionally be updated based on the new definition. ", response = BackendDTO.class, authorizations = {
+        @Authorization(value = "OAuth2Security", scopes = {
+            @AuthorizationScope(scope = "apim:mcp_server_view", description = "View MCP Server"),
+            @AuthorizationScope(scope = "apim:mcp_server_create", description = "Create MCP Server"),
+            @AuthorizationScope(scope = "apim:mcp_server_manage", description = "Manage all MCP Server related operations"),
+            @AuthorizationScope(scope = "apim:mcp_server_publish", description = "Publish MCP Server"),
+            @AuthorizationScope(scope = "apim:mcp_server_import_export", description = "Import and export MCP Server related operations")
+        })
+    }, tags={ "MCP Server Backends",  })
+    @ApiResponses(value = { 
+        @ApiResponse(code = 200, message = "OK. Definition refetched successfully. ", response = BackendDTO.class),
+        @ApiResponse(code = 400, message = "Bad Request. Invalid request or validation error.", response = ErrorDTO.class),
+        @ApiResponse(code = 401, message = "Unauthorized. The user is not authorized.", response = ErrorDTO.class),
+        @ApiResponse(code = 403, message = "Forbidden. The request must be conditional but no condition has been specified.", response = ErrorDTO.class),
+        @ApiResponse(code = 404, message = "Not Found. The specified resource does not exist.", response = ErrorDTO.class),
+        @ApiResponse(code = 500, message = "Internal Server Error.", response = ErrorDTO.class) })
+    public Response refetchMCPServerBackendDefinition(@ApiParam(value = "**MCP Server ID** consisting of the **UUID** of the MCP Server. ",required=true) @PathParam("mcpServerId") String mcpServerId, @ApiParam(value = "**Backend ID** consisting of the **UUID** of the Backend**. ",required=true) @PathParam("backendId") String backendId) throws APIManagementException{
+        return delegate.refetchMCPServerBackendDefinition(mcpServerId, backendId, securityContext);
+    }
+
+    @POST
     @Path("/{mcpServerId}/restore-revision")
     
     @Produces({ "application/json" })
